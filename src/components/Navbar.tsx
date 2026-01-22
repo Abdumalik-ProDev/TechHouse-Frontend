@@ -1,11 +1,21 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ShoppingBag, Menu, User } from 'lucide-react';
+import { Search, ShoppingBag, Menu, User, LogOut } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { totalItems } = useCart();
+  const { isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const handleAuthAction = () => {
+    if (isAuthenticated) {
+      logout();
+      navigate('/');
+    } else {
+      navigate('/login');
+    }
+  };
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
@@ -51,13 +61,34 @@ export function Navbar() {
 
               <Search className="w-5 h-5" />
             </button>
-            <Link
-              to="/profile"
-              aria-label="Profile"
+
+            {isAuthenticated ?
+            <>
+                <Link
+                to="/profile"
+                aria-label="Profile"
+                className="text-gray-600 hover:text-gray-900 transition-colors duration-300">
+
+                  <User className="w-5 h-5" />
+                </Link>
+                <button
+                onClick={handleAuthAction}
+                aria-label="Logout"
+                className="text-gray-600 hover:text-gray-900 transition-colors duration-300">
+
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </> :
+
+            <button
+              onClick={handleAuthAction}
+              aria-label="Login"
               className="text-gray-600 hover:text-gray-900 transition-colors duration-300">
 
-              <User className="w-5 h-5" />
-            </Link>
+                <User className="w-5 h-5" />
+              </button>
+            }
+
             <Link
               to="/cart"
               aria-label="Cart"
@@ -104,6 +135,36 @@ export function Navbar() {
 
             Support
           </Link>
+          {isAuthenticated ?
+        <>
+              <Link
+            to="/profile"
+            className="block text-base font-medium text-gray-600 hover:text-gray-900"
+            onClick={() => setIsMobileMenuOpen(false)}>
+
+                Profile
+              </Link>
+              <button
+            onClick={() => {
+              handleAuthAction();
+              setIsMobileMenuOpen(false);
+            }}
+            className="block w-full text-left text-base font-medium text-gray-600 hover:text-gray-900">
+
+                Logout
+              </button>
+            </> :
+
+        <button
+          onClick={() => {
+            handleAuthAction();
+            setIsMobileMenuOpen(false);
+          }}
+          className="block w-full text-left text-base font-medium text-gray-600 hover:text-gray-900">
+
+              Login
+            </button>
+        }
         </div>
       }
     </nav>);

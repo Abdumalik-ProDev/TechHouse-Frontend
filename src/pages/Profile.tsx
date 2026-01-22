@@ -1,7 +1,29 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/Button';
 import { Package, User, Settings, LogOut } from 'lucide-react';
 export function Profile() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: {
+            pathname: '/profile'
+          }
+        }
+      });
+    }
+  }, [isAuthenticated, navigate]);
+  if (!isAuthenticated || !user) {
+    return null;
+  }
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
   return (
     <div className="pt-32 pb-24 px-6 md:px-8 max-w-7xl mx-auto animate-fade-in">
       <div className="flex flex-col md:flex-row gap-12">
@@ -9,9 +31,12 @@ export function Profile() {
         <div className="w-full md:w-64 space-y-2">
           <div className="p-6 bg-gray-50 rounded-3xl mb-6 text-center">
             <div className="w-20 h-20 bg-blue-100 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl font-bold text-blue-600">
-              JD
+              {user.name.
+              split(' ').
+              map((n) => n[0]).
+              join('')}
             </div>
-            <h2 className="font-medium text-gray-900">John Doe</h2>
+            <h2 className="font-medium text-gray-900">{user.name}</h2>
             <p className="text-sm text-gray-500">Member since 2023</p>
           </div>
 
@@ -28,7 +53,10 @@ export function Profile() {
               <Settings className="w-5 h-5 mr-3" />
               Settings
             </button>
-            <button className="w-full flex items-center px-6 py-4 text-red-500 hover:bg-red-50 rounded-2xl font-medium transition-colors">
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center px-6 py-4 text-red-500 hover:bg-red-50 rounded-2xl font-medium transition-colors">
+
               <LogOut className="w-5 h-5 mr-3" />
               Sign Out
             </button>
@@ -46,15 +74,13 @@ export function Profile() {
                 <label className="block text-sm text-gray-500 mb-1">
                   Full Name
                 </label>
-                <div className="text-gray-900 font-medium">John Doe</div>
+                <div className="text-gray-900 font-medium">{user.name}</div>
               </div>
               <div>
                 <label className="block text-sm text-gray-500 mb-1">
                   Email
                 </label>
-                <div className="text-gray-900 font-medium">
-                  john.doe@example.com
-                </div>
+                <div className="text-gray-900 font-medium">{user.email}</div>
               </div>
               <div>
                 <label className="block text-sm text-gray-500 mb-1">

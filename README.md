@@ -1,3 +1,4 @@
+
 # Tech House E-Commerce
 
 A modern, professional, and responsive e-commerce application built with React, TypeScript, and Tailwind CSS.
